@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VoiceDesk</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#15233d">
+<meta name="claude:search" content="VoiceDesk is a voice typing and dictation workspace. Speak to write and edit documents, run voice commands, and turn instructions into tables, charts, reports and editable flowcharts. It has a clean desktop layout with a live caption bar.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8edf4;--paper:#fff;--ink:#15233d;--mute:#56627a;--line:#cbd4e2;--acc:#3346d3;--live:#c22762;color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1626;--paper:#19233a;--ink:#e7edf9;--mute:#9aa8c2;--line:#2f3c59;--acc:#94a2ff;--live:#ff7aa9;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0f1626;--paper:#19233a;--ink:#e7edf9;--mute:#9aa8c2;--line:#2f3c59;--acc:#94a2ff;--live:#ff7aa9;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif;display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:6px 12px}
+button{cursor:pointer}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header,footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px}header b{font-size:20px;margin-right:auto}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 290px;gap:12px;padding:0 16px}
+section,aside{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:auto;padding:16px}
+nav{display:flex;gap:4px;margin-bottom:12px}nav button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#ed{min-height:70%;max-width:72ch;margin:auto;outline:0;font-size:18px}
+#ed:empty:before{content:'Say something. Your words appear here.';color:var(--mute)}
+aside h2{font-size:15px;margin:0 0 6px}aside div{margin-bottom:18px}#sug button{display:block;width:100%;text-align:left;margin-bottom:6px}
+small,#help{color:var(--mute);font-size:13px}
+footer{background:var(--ink);color:var(--paper);margin-top:12px;flex-wrap:nowrap}
+#mic{background:var(--live);color:var(--paper);border:0;border-radius:30px;padding:12px 20px;font-weight:700;white-space:nowrap}
+#cap{flex:1;font-size:17px;min-width:0;max-height:4.8em;overflow:auto}#cmd{color:var(--ink);width:220px}
+table{border-collapse:collapse}td,th{border:1px solid var(--line);padding:6px 12px;text-align:left}.wide{overflow-x:auto;margin-bottom:24px}
+svg text{fill:var(--ink);font-size:13px}svg .n{fill:var(--paper);stroke:var(--acc);stroke-width:2;cursor:pointer}svg .e{stroke:var(--mute);fill:none;stroke-width:1.5}
+[hidden]{display:none!important}
+#doc{--ink:#2b2218;--paper:#f1e7cd;--line:#a8987a;--mute:#76674e;--acc:#6b3a24;max-width:640px;margin:0 auto 16px;min-height:95%;display:flex;flex-direction:column;padding:36px 44px 16px 56px;background:linear-gradient(90deg,#0004,#0000 36px),var(--paper);color:var(--ink);border-radius:2px 8px 8px 2px;box-shadow:3px 3px 0 #d9cba9,6px 6px 0 #c8b890,9px 9px 0 #5a2e22,0 14px 28px #0006;font-family:'Courier Prime','Courier New',monospace}
+#doc #ed{flex:1;width:100%;font-size:17px;line-height:1.8}#ed h2{text-align:center}#ed figure{margin:20px 0}
+#date{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-weight:700;border-bottom:3px double var(--line);padding-bottom:8px;margin-bottom:12px}
+#doc #ed{border-left:2px solid #b8443c99;padding:0 0 0 20px;line-height:32px;background:repeating-linear-gradient(#0000 0 31px,#5c7a9933 31px 32px)}#ed ol{margin:0;padding-left:2.2em}#ed h2{margin:0;line-height:32px}
+#folio{display:flex;justify-content:center;gap:16px;align-items:center}#folio button{background:none;border:0}
+@media(max-width:760px){main{grid-template-columns:1fr;overflow:auto}section{min-height:55vh}footer{flex-wrap:wrap}}
+main{grid-template-columns:1fr}aside{display:none}body.side main{grid-template-columns:1fr 260px}body.side aside{display:block}
+section{border:0;background:none}nav{justify-content:center}header{position:relative}summary{cursor:pointer}
+#set{position:absolute;right:16px;z-index:5;display:grid;gap:8px;padding:12px;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+#login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;gap:10px;text-align:center;padding:20px}
+@media(max-width:760px){body.side main{grid-template-columns:1fr}}
+</style>
+</head><body>
+<div id="login"><h1>VoiceDesk</h1><input id="u" placeholder="Name" aria-label="Name" autocomplete="off"><input id="pw" type="password" placeholder="Password" aria-label="Password" autocomplete="off"><button id="in">Open my diary</button><button id="mk">Create account</button><div id="err" role="alert"></div></div>
+<header><b>VoiceDesk</b><small id="who"></small><select id="lang" aria-label="Speech language"></select><button id="panel">Help</button><details><summary>Settings</summary><div id="set">
+
+<label><input type="checkbox" id="auto" checked> AI autocorrect and suggestions</label>
+<button id="key">AI key</button>
+<label><input type="checkbox" id="snd" checked> Typewriter sound</label>
+<label><input type="checkbox" id="local"> On-device speech only</label></div></details><button id="lock">Lock</button></header>
+<main>
+<section>
+<nav><button data-v="doc" aria-pressed="true">Document</button><button data-v="data">Data</button><button data-v="flow">Diagram</button></nav>
+<div id="doc"><div id="date"></div><div id="ed" contenteditable="true" spellcheck="true"></div><div id="folio"><button id="prev" aria-label="Previous page">‹</button><span id="pg"></span><small id="saved" style="color:var(--mute)"></small><button id="next" aria-label="Next page">›</button></div></div>
+<div id="data" hidden><p id="nodata">Say “create a table of monthly expenses: rent 15000, food 8000, travel 3000” or “make a pie chart of that”.</p><div id="out"></div></div>
+<div id="flow" hidden><p>Say “draw a flowchart” and describe the steps, in any language. Then say “change the diagram” and what to change. Click a box to rename it.</p>
+<p><label>Import a diagram photo <input type="file" id="img" accept="image/*"></label> <button id="svgdl">Download diagram</button></p><input id="ren" hidden aria-label="New box label"><div class="wide" id="chart"></div></div>
+</section>
+<aside>
+<div><h2>Suggestions</h2><div id="sug"><small>Pause after speaking to get some.</small></div></div>
+<div><h2>Voice commands</h2><div id="help"></div></div>
+<small>Your document is saved in this browser. Speech is processed by your browser’s speech service, which may send audio to its maker unless on-device mode is on. AI features send text, and imported images, to Claude.</small>
+</aside></main>
+<footer><button id="mic">Start listening</button><div id="cap" aria-live="polite">Click once to allow the microphone. After that, just talk.</div><button id="mode" style="color:var(--ink);white-space:nowrap" aria-pressed="false">Command mode: off</button><input id="cmd" placeholder="Or type a command" aria-label="Type a command"></footer>
+<script>
+const $=id=>document.getElementById(id),ed=$('ed'),cap=t=>$('cap').textContent=t;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let sample=null,dl=null,rec=null,want=false,asleep=false,confirmClear=false,flow=null,result=null,sugs=[],timer,busy=false;
+const langs={'english':'en-IN','american english':'en-US','hindi':'hi-IN','gujarati':'gu-IN','marathi':'mr-IN','tamil':'ta-IN','telugu':'te-IN','bengali':'bn-IN','spanish':'es-ES','french':'fr-FR','german':'de-DE','arabic':'ar-SA','chinese':'zh-CN','japanese':'ja-JP'};
+for(const[n,c]of Object.entries(langs))$('lang').add(new Option(n.replace(/\b\w/g,m=>m.toUpperCase()),c));
+$('help').innerHTML=['can you create a table …','command mode (every sentence is an instruction), dictation mode','next page, previous page, new page, go to page 2','today’s page, insert time, download diary','what did I do yesterday, show diary of 22 December','next point …, end points','remove last table / chart / diagram','hey flow … (one instruction)','select text, then: make this formal','new line, new paragraph','undo, redo, delete that','delete last word / sentence','select …, replace … with …, find …','bold, italic, underline','heading, normal text, bullet list, numbered list','go to start / end, scroll up / down','create a table / chart / report …','draw a flowchart …, change the diagram …','synonyms for …, fix grammar','improve this sentence, suggest words','accept one … five, reject','show document / data / diagram','switch to Hindi, Gujarati, Spanish…','read it back, copy, download','clear everything, then yes or no','assistant … (any other request)','type … (writes a command word as text)','go to sleep, wake up, stop listening'].join('<br>');
+let pages=[''],p=0,ac,noise,when=[];
+
+ed.innerHTML=pages[p];$('pg').textContent='— '+(p+1)+' —';head();setInterval(head,30000);
+
+function spokenDate(c){const now=new Date(),d=new Date(now),M=['january','february','march','april','may','june','july','august','september','october','november','december'],W=['sunday','monday','tuesday','wednesday','thursday','friday','saturday'],mo=M.join('|');let m;
+ if(/day before yesterday/.test(c))d.setDate(d.getDate()-2);else if(/yesterday/.test(c))d.setDate(d.getDate()-1);else if(/today/.test(c))return d;
+ else if(m=c.match(new RegExp('\\b(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ('+mo+')(?:,? (\\d{4}))?')))return dated(m[1],M.indexOf(m[2]),m[3]);
+ else if(m=c.match(new RegExp('\\b('+mo+') (\\d{1,2})(?:st|nd|rd|th)?(?:,? (\\d{4}))?')))return dated(m[2],M.indexOf(m[1]),m[3]);
+ else if(m=c.match(/\b(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{4}))?\b/))return dated(m[1],m[2]-1,m[3]);
+ else if(m=c.match(new RegExp('\\b('+W.join('|')+')\\b')))d.setDate(d.getDate()-((d.getDay()-W.indexOf(m[1])+7)%7||7));else return null;return d}
+function dated(day,month,year){const d=new Date(year||new Date().getFullYear(),month,day);if(!year&&d>new Date())d.setFullYear(d.getFullYear()-1);return d}
+function recallDate(c){const asks=/^(recall|what did i (do|write)|what happened)\b/.test(c)||/^(show|open|read|find|go to|take me to)\b.*\b(diary|entry|page)\b/.test(c)||/^(show|open|go to)( me)?( my)? (yesterday|\d|last |on )/.test(c)||/^.{0,30}\b(diary|entry)$/.test(c)&&!/^(new|today)/.test(c);return asks?spokenDate(c):null}
+function recall(d){save();const hits=pages.map((x,i)=>i).filter(i=>when[i]&&new Date(when[i]).toDateString()===d.toDateString());if(!hits.length)return cap('No diary is recorded for '+day(d)+'.');flip(hits[0]);cap(day(d)+(hits.length>1?': '+hits.length+' pages (numbers '+hits.map(i=>i+1).join(', ')+').':'.')+' Say “today’s page” to write today.');return true}
+function day(t){return new Date(t).toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+function clock(t){return new Date(t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true})}
+function head(){const t=when[p]||Date.now();$('date').replaceChildren(...[day(t),clock(t)].map(x=>Object.assign(document.createElement('span'),{textContent:x})))}
+function goPage(to){to=String(to).toLowerCase();const words=['one','two','three','four','five','six','seven','eight','nine','ten'],n=+to||words.indexOf(to)+1;
+ if(n)flip(n-1);else if(/previous|back|पिछला/.test(to))flip(p-1);else if(to==='last')flip(pages.length-1);else if(/new|नया/.test(to))flip(pages.length);
+ else if(to==='today'){save();const i=when.findIndex(t=>t&&day(t)===day(Date.now()));flip(i>=0?i:ed.textContent.trim()?pages.length:p)}else flip(p+1)}
+function pageCommand(c){if(/^(अगला|नया|पिछला) (पेज|पन्ना)$/.test(c))return c.split(' ')[0].replace('अगला','next');
+ if(/^(go to |open |show )?(today'?s? (page|entry)|today)$|^new (diary )?entry$/.test(c))return'today';if(/^go back a page$/.test(c))return'previous';
+ const m=c.match(/^(?:(?:go|switch|change|turn|move|flip|jump|open|create|add|make|start|show|take me)(?: (?:to|the|a|an|this|over|on|me))* )?(?:(next|new|previous|last|another|back) )?page(?: (?:number )?(\d+|one|two|three|four|five|six|seven|eight|nine|ten))?$/);
+ if(!m||c==='page')return null;return m[2]||(m[1]==='another'||/^(create|add|make|start)/.test(c)?'new':m[1]||'next')}
+function point(){focusEd();let a=getSelection().anchorNode;a=a.nodeType===3?a.parentElement:a;const li=a.closest('li');if(li){if(li.textContent.trim())exec('insertParagraph')}else{const b=a.closest('div,p,h2');if(b.textContent.trim())exec('insertParagraph');exec('insertOrderedList')}bell()}
+function diary(){return pages.map((h,i)=>{const x=new DOMParser().parseFromString(h.replace(/<(br|\/div|\/li|\/p|\/h2|\/tr)[^>]*>/g,'$&\n'),'text/html').body.textContent;return (when[i]?day(when[i])+', '+clock(when[i]):'Page '+(i+1))+'\n'+x}).join('\n\n')}
+function audio(){const A=window.AudioContext;if(!A)return;if(!ac){ac=new A();noise=ac.createBuffer(1,ac.sampleRate*.03,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4)}ac.resume()}
+function clack(n){if(!ac||!$('snd').checked)return;for(let i=0;i<Math.min(Math.ceil(n/2),14);i++){const s=ac.createBufferSource(),f=ac.createBiquadFilter();s.buffer=noise;f.type='bandpass';f.frequency.value=1600+Math.random()*1600;const g=ac.createGain();g.gain.value=.3;s.connect(f).connect(g).connect(ac.destination);s.start(ac.currentTime+i*.11+Math.random()*.03)}}
+function bell(){if(!ac||!$('snd').checked)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=2100;g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.7);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.7)}
+function flip(n){if(n<0)return cap('This is the first page.');pages[p]=ed.innerHTML;p=Math.min(n,pages.length);pages[p]??='';ed.innerHTML=pages[p];clearTimeout(timer);showSugs([]);view('doc');$('pg').textContent='— '+(p+1)+' —';pending=null;save();head();bell();cap('Page '+(p+1)+'.')}
+$('prev').onclick=()=>flip(p-1);$('next').onclick=()=>flip(p+1);
+function put(kind,html,req){view('doc');const old=/^(change|update|remove|sort|edit|rename)|\b(row|column|step|box)\b/i.test(req)&&[...ed.querySelectorAll('figure[data-k="'+kind+'"]')].pop();const f=old||document.createElement('figure');f.dataset.k=kind;f.contentEditable='false';f.className='wide';f.innerHTML=html;if(!old){const d=document.createElement('div');d.innerHTML='<br>';ed.append(f,d);getSelection().collapse(d,0)}save();f.scrollIntoView({block:'nearest'})}
+let cryptoKey=null,user='',salt,queue=Promise.resolve();
+const enc=a=>btoa(Array.from(new Uint8Array(a),c=>String.fromCharCode(c)).join('')),dec=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0)),accounts=()=>JSON.parse(localStorage.getItem('vd_accounts')||'{}');
+const save=()=>{if(!cryptoKey)return;pages[p]=ed.innerHTML;if(!when[p]&&ed.textContent.trim()){when[p]=Date.now();head()}const data=JSON.stringify({pages,p,when,apiKey});
+ queue=queue.then(async()=>{const iv=crypto.getRandomValues(new Uint8Array(12)),ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},cryptoKey,new TextEncoder().encode(data)),a=accounts();a[user]={salt:enc(salt),iv:enc(iv),ct:enc(ct)};localStorage.setItem('vd_accounts',JSON.stringify(a));$('saved').textContent='Saved '+clock(Date.now())}).catch(()=>$('saved').textContent='Not saved')};
+addEventListener('pagehide',save);navigator.storage?.persist?.();ed.oninput=save;
+var apiKey='';
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+async function askJson(prompt,opt){const content=[];for(const f of opt?.images||[])content.push({type:'image',source:{type:'base64',media_type:f.type,data:await b64(f)}});content.push({type:'text',text:prompt});
+ const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-6',max_tokens:8000,messages:[{role:'user',content}]})});
+ if(!res.ok)throw{code:res.status===429?'rate_limited':res.status===401?'bad_key':'error'};
+ const text=(await res.json()).content.filter(x=>x.type==='text').map(x=>x.text).join('');return JSON.parse(text.slice(text.indexOf('{'),text.lastIndexOf('}')+1))}
+function setAi(){sample=apiKey?{json:askJson}:null;if(!sample)$('sug').textContent='Press “AI key” to turn on AI features. Dictation and editing work without it.'}
+dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data]));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}};
+$('key').onclick=()=>{const k=prompt('Paste your Anthropic API key. It is stored only in this browser. Leave empty to remove it.');if(k===null)return;apiKey=k.trim();save();setAi();if(sample)$('sug').textContent='AI features are on.'};
+setAi();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+
+function view(v){for(const x of['doc','data','flow'])$(x).hidden=x!==v;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>view(b.dataset.v));
+function focusEd(){view('doc');const s=getSelection();if(!ed.contains(s.anchorNode)){ed.focus();s.selectAllChildren(ed);s.collapseToEnd()}else ed.focus()}
+const exec=(c,v)=>{focusEd();document.execCommand(c,false,v);save()};
+function type(t){focusEd();const r=getSelection().getRangeAt(0).cloneRange();let b=getSelection().anchorNode;b=(b.nodeType===3?b.parentElement:b).closest('li,div,p,h2');r.setStart(b,0);const before=r.toString().trimEnd();
+ if(!before||/[.!?।]$/.test(before))t=t.charAt(0).toUpperCase()+t.slice(1);
+ if(before&&!/^[,.!?;:]/.test(t)&&!/\s$/.test(r.toString()))t=' '+t;exec('insertText',t);clack(t.length)}
+const punct=t=>t.replace(/\s*\b(full stop|period)\b/gi,'.').replace(/\s*\bcomma\b/gi,',').replace(/\s*\bquestion mark\b/gi,'?').replace(/\s*\bexclamation mark\b/gi,'!');
+function find(q){view('doc');const w=document.createTreeWalker(ed,4);let n,hit;while(n=w.nextNode()){const i=n.data.toLowerCase().lastIndexOf(q.toLowerCase());if(i>=0)hit=[n,i]}
+ if(!hit){cap('Couldn’t find “'+q+'”.');return false}ed.focus();getSelection().setBaseAndExtent(hit[0],hit[1],hit[0],hit[1]+q.length);hit[0].parentElement.scrollIntoView({block:'center'});return true}
+function delLast(unit){focusEd();const s=getSelection();s.selectAllChildren(ed);s.collapseToEnd();
+ if(unit==='word')s.modify('extend','backward','word');else s.modify('extend','backward','sentence');exec('delete')}
+function setLang(c){$('lang').value=c;if(rec)rec.abort();cap('Language set to '+$('lang').selectedOptions[0].text)}
+$('lang').onchange=()=>setLang($('lang').value);$('local').onchange=()=>rec&&rec.abort();
+
+function showSugs(list){sugs=list;if(list.length)document.body.classList.add('side');$('sug').textContent=list.length?'':'No suggestions.';list.forEach((s,i)=>{const b=document.createElement('button');b.textContent=(i+1)+'. '+(s.label||s.text);b.onmousedown=e=>e.preventDefault();b.onclick=()=>accept(i);$('sug').append(b)})}
+function accept(i){const s=sugs[i];if(!s)return;if(s.replace){if(find(s.replace))exec('insertText',s.text)}else{focusEd();getSelection().selectAllChildren(ed);getSelection().collapseToEnd();type(s.text)}showSugs(s.replace?sugs.filter(x=>x!==s&&x.replace):[])}
+const fail=e=>cap(e&&e.code==='bad_key'?'That API key was rejected. Press “AI key” to replace it.':e&&e.code==='rate_limited'?'The AI limit was reached. Try again shortly.':e&&e.code==='not_granted'?'AI access was declined, so AI features are off.':'The AI request didn’t work. Please say it again.');
+async function polish(force){if(!sample||busy||(!force&&!$('auto').checked))return;const blocks=[...ed.childNodes].filter(n=>n.textContent.trim());let n=blocks.pop();if(n&&/^[OU]L$/.test(n.nodeName))n=n.lastElementChild;if(!n||n.nodeName==='FIGURE')return;
+ const old=n.textContent;busy=true;try{const r=await sample.json('This is dictated text, possibly mixing languages. Remove filler words and apply spoken self-corrections. Otherwise fix only speech recognition errors, spelling, grammar and punctuation. Keep meaning, languages and scripts; do not translate. Correct wrongly used words (their/there, tense, agreement, articles, prepositions). Then suggest: up to 2 weak or unclear words in the fixed text with a better word that fits the context; one clearer version of one sentence, only if it really improves the meaning; and 2 short likely continuations. "from" must be copied exactly from the fixed text. Never add facts. Reply with JSON only: {"fixed":"...","words":[{"from":"","to":""}],"better":{"from":"","to":""},"next":["",""]}\nTEXT: '+old);
+ const plain=n.nodeType===3||![...n.children].some(c=>c.tagName!=='BR');
+ if(r.fixed&&r.fixed!==old&&n.textContent===old&&n.isConnected&&plain){focusEd();const g=document.createRange();g.selectNodeContents(n);getSelection().removeAllRanges();getSelection().addRange(g);exec('insertText',r.fixed)}
+ const list=[];if(r.better&&r.better.from&&r.better.to&&r.better.from!==r.better.to)list.push({text:r.better.to,replace:r.better.from,label:'Clearer: '+r.better.to});
+ (r.words||[]).slice(0,2).forEach(w=>w.from&&w.to&&w.from!==w.to&&list.push({text:w.to,replace:w.from,label:'Use “'+w.to+'” instead of “'+w.from+'”'}));
+ (r.next||[]).slice(0,2).forEach(text=>list.push({text,label:'Continue: '+text}));showSugs(list);
+ if(r.fixed&&r.fixed!==old&&plain)cap('Grammar corrected. Say “undo” to restore your words.');else if(force)cap(list.length?'See the suggestions. Say “accept one” or “reject”.':'That reads well already.')}catch(e){fail(e)}busy=false}
+
+async function ai(request,images){if(!sample)return cap('AI features aren’t available in this view.');pending=null;cap('Command: '+request+' …');
+ const g=getSelection(),range=!g.isCollapsed&&ed.contains(g.anchorNode)?g.getRangeAt(0).cloneRange():null;
+ try{const r=await sample.json(`You run a voice-only writing app. Carry out the request (any language or mix). Reply with JSON only, one of:
+{"kind":"table","title":"","columns":[],"rows":[[]]}
+{"kind":"chart","type":"bar|line|pie","title":"","labels":[],"values":[numbers]}
+{"kind":"report","title":"","paragraphs":[]}
+{"kind":"flow","nodes":[{"id":"a","label":"","shape":"start|step|decision"}],"edges":[{"from":"a","to":"b","label":""}]}
+{"kind":"words","replace":"word in document","options":[]}
+{"kind":"rewrite","text":"whole new document"}
+{"kind":"selection","text":"replacement for the selected text"}
+{"kind":"write","text":"new text to add, such as a drafted email"}
+{"kind":"page","to":"next|previous|new|today|a page number"}
+{"kind":"message","text":""}
+This app is a diary with pages, and you can switch or create them with kind page.
+Never invent figures. A table requested without data becomes a blank template with sensible columns and empty cells. Use message only to ask for data you cannot do without. Keep diagram labels in the speaker's language.
+DOCUMENT: ${ed.innerText.slice(-6000)}
+SELECTED TEXT: ${range?range.toString():''}
+LAST DATA: ${JSON.stringify(result)}
+CURRENT DIAGRAM: ${JSON.stringify(flow)}
+REQUEST: ${request}`,images?{images}:undefined);
+ if(r.kind==='page')goPage(r.to);
+ else if(r.kind==='selection'&&range){focusEd();g.removeAllRanges();g.addRange(range);exec('insertText',r.text)}
+ else if(r.kind==='write'||r.kind==='selection'){focusEd();g.selectAllChildren(ed);g.collapseToEnd();if(ed.textContent.trim())exec('insertParagraph');exec('insertText',r.text)}
+ else if(r.kind==='flow'){flow=r;draw();put('flow',$('chart').innerHTML,request)}
+ else if(r.kind==='table'||r.kind==='chart'){result=r;render(r);put(r.kind,$('out').firstChild.innerHTML,request)}
+ else if(r.kind==='report'){focusEd();getSelection().selectAllChildren(ed);getSelection().collapseToEnd();exec('insertHTML','<h2>'+esc(r.title)+'</h2>'+r.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join(''))}
+ else if(r.kind==='words'){showSugs(r.options.slice(0,3).map(text=>({text,replace:r.replace})))}
+ else if(r.kind==='rewrite'){focusEd();exec('selectAll');exec('insertText',r.text)}
+ if(r.kind==='message')pending=request+' | You asked: '+r.text;
+ cap(r.kind==='message'?r.text:'Done. Say “undo” to reverse a text change.')}catch(e){fail(e)}}
+
+function render(r){$('nodata').hidden=true;const d=document.createElement('div');d.className='wide';let h='<h3>'+esc(r.title)+'</h3>';
+ if(r.kind==='table')h+='<table contenteditable="true"><tr>'+r.columns.map(c=>'<th>'+esc(c)+'</th>').join('')+'</tr>'+r.rows.map(x=>'<tr>'+x.map(c=>'<td>'+esc(c)+'</td>').join('')+'</tr>').join('')+'</table>';
+ else{const v=r.values.map(Number),max=Math.max(...v,1),col=i=>`hsl(${225+i*57},60%,55%)`;let g='';
+  if(r.type==='pie'){const sum=v.reduce((a,b)=>a+b,0)||1;let at=0;v.forEach((x,i)=>{const p=x/sum*100;g+=`<circle cx="120" cy="120" r="50" fill="none" stroke="${col(i)}" stroke-width="100" pathLength="100" stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${-at}"/><rect x="260" y="${20+i*24}" width="12" height="12" fill="${col(i)}"/><text x="280" y="${31+i*24}">${esc(r.labels[i])}: ${x}</text>`;at+=p})}
+  else{const w=480/v.length,pts=v.map((x,i)=>[i*w+w/2,210-x/max*180]);if(r.type==='line')g+=`<polyline class="e" points="${pts.join(' ')}"/>`;
+   pts.forEach(([x,y],i)=>{g+=(r.type==='line'?`<circle cx="${x}" cy="${y}" r="5" fill="${col(0)}"/>`:`<rect x="${x-w*.35}" y="${y}" width="${w*.7}" height="${210-y}" fill="${col(0)}"/>`)+`<text text-anchor="middle" x="${x}" y="${y-8}">${v[i]}</text><text text-anchor="middle" x="${x}" y="232">${esc(r.labels[i])}</text>`})}
+  h+=`<svg viewBox="0 0 480 ${Math.max(245,v.length*24+30)}" width="100%" style="max-width:640px">${g}</svg>`}
+ d.innerHTML=h;$('out').prepend(d)}
+
+function draw(){const N=flow.nodes,lv={},seen=new Set(),back=new Set();
+ const walk=(id,path)=>{seen.add(id);path.add(id);flow.edges.forEach((e,i)=>{if(e.from!==id)return;if(path.has(e.to))back.add(i);else walk(e.to,path)});path.delete(id)};
+ N.forEach(n=>seen.has(n.id)||walk(n.id,new Set()));N.forEach(n=>lv[n.id]=0);
+ for(let k=0;k<N.length;k++)flow.edges.forEach((e,i)=>{if(!back.has(i))lv[e.to]=Math.max(lv[e.to],lv[e.from]+1)});
+ const rows=[];N.forEach(n=>(rows[lv[n.id]]||=[]).push(n));const W=Math.max(...rows.map(r=>r?.length||0))*230+90,H=rows.length*110+20,p={};
+ rows.forEach((r,y)=>r?.forEach((n,x)=>p[n.id]=[(W-90)/2+(x-(r.length-1)/2)*230,y*110+40]));
+ let g='<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7b879e"/></marker></defs>';
+ flow.edges.forEach((e,i)=>{const a=p[e.from],b=p[e.to];if(!a||!b)return;const bk=back.has(i);
+  g+=`<path class="e" marker-end="url(#a)" d="${bk?`M${a[0]+100} ${a[1]}C${W-10} ${a[1]},${W-10} ${b[1]},${b[0]+100} ${b[1]}`:`M${a[0]} ${a[1]+28}L${b[0]} ${b[1]-28}`}"/><text x="${bk?W-80:(a[0]+b[0])/2+6}" y="${(a[1]+b[1])/2+4}">${esc(e.label||'')}</text>`});
+ N.forEach((n,i)=>{const[x,y]=p[n.id],l=String(n.label);
+  g+=(n.shape==='decision'?`<polygon class="n" data-i="${i}" points="${x},${y-34} ${x+105},${y} ${x},${y+34} ${x-105},${y}"/>`:`<rect class="n" data-i="${i}" x="${x-100}" y="${y-28}" width="200" height="56" rx="${n.shape==='start'?28:4}"/>`)+`<text text-anchor="middle" x="${x}" y="${y+4}" style="pointer-events:none"><title>${esc(l)}</title>${esc(l.length>26?l.slice(0,25)+'…':l)}</text>`});
+ $('chart').innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${g}</svg>`}
+$('chart').onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;const r=$('ren');r.hidden=false;r.value=flow.nodes[i].label;r.focus();r.onchange=()=>{flow.nodes[i].label=r.value;r.hidden=true;draw()}};
+$('img').onchange=e=>e.target.files[0]&&ai('Convert the diagram in this image into an editable flow.',[e.target.files[0]]);
+async function give(filename,data){if(!dl)return cap('Downloads aren’t available in this view.');try{await dl.save({filename,data})}catch(e){cap('The file wasn’t saved.')}}
+function exportFlow(){const s=$('chart').innerHTML;if(!s)return cap('There’s no diagram yet.');give('diagram.svg',s.replace('<defs>','<style>text{font:13px sans-serif}.n{fill:#fff;stroke:#3346d3}.e{fill:none;stroke:#56627a}</style><defs>'))}
+$('svgdl').onclick=exportFlow;
+
+let cmdMode=false,pending=null;
+const lead=/^(?:(?:ok|okay|so|um+|uh+|now|also|then)\b[,.]?\s*)*/i,
+ wake=/^(?:(?:hey |hi )?(?:assistant|computer)|(?:hey|hi) (?:flow|flo|desk|voice ?desk))\b[,.:]?\s*/i,
+ polite=/^(?:(?:can|could|would|will) you|please|kindly)\b[,]?\s*/i;
+const noun='(?:table|chart|graph|diagram|flow ?chart|report|spreadsheet|row|column|टेबल|तालिका|चार्ट|रिपोर्ट|ટેબલ|કોષ્ટક|ચાર્ટ|રિપોર્ટ)';
+function isRequest(c,asked){return new RegExp('^(?:create|make|generate|draw|build|prepare|design|give me|show me|insert|add|i (?:want|need|would like)(?: you)?(?: to (?:create|make|see))?)(?: me)?(?: an?| the| this| that| new)?(?: [\\w-]+){0,3}? ?'+noun).test(c)
+ ||/^(synonyms? (for|of)|translate|summari[sz]e|rewrite|rephrase|shorten|proofread)\b/.test(c)
+ ||/^(make|turn|convert|change|update) (this|that|it|the (diagram|flow|table|chart|text|paragraph|document))\b/.test(c)
+ ||/^(write|draft)\b.*\b(email|message|letter|reply|note)\b/.test(c)
+ ||(asked&&/^(create|make|generate|draw|build|write|draft|explain|list|organi[sz]e|format|remove|change|add|correct|fix|help|give|show|turn|convert)\b/.test(c))
+ ||(new RegExp(noun).test(c)&&/(बनाओ|बनाइए|बना दो|બનાવો|બનાવ|banao|banavo)/.test(c))}
+function setMode(on){cmdMode=on;$('mode').textContent='Command mode: '+(on?'on':'off');$('mode').setAttribute('aria-pressed',on);cap(on?'Command mode. Tell me what to do.':'Dictation mode. I’ll type what you say.')}
+$('mode').onclick=()=>setMode(!cmdMode);
+function run(raw){if(!cryptoKey)return;const s=raw.trim();let m,t=s.replace(lead,'');const woke=wake.test(t);t=t.replace(wake,'');let asked=false;while(polite.test(t)){asked=true;t=t.replace(polite,'')}
+ t=t.replace(/[\s,]*\bplease[.?!]*$/i,'');const c=t.toLowerCase().replace(/[.!?,।]+$/,'');if(!s)return;clearTimeout(timer);
+ if(asleep){if(/^(wake up|start typing|जागो)$/.test(c)){asleep=false;cap('Listening.')}else cap('Asleep. Say “wake up”.');return}
+ if(confirmClear){confirmClear=false;if(/^(yes|हाँ|હા)$/.test(c)){focusEd();exec('selectAll');exec('delete');cap('Cleared. Say “undo” to bring it back.')}else cap('Kept your document.');return}
+ const is=r=>m=c.match(r);
+ const rd=recallDate(c);if(rd){if(recall(rd)&&/^read\b/.test(c))run('read back');return}
+ if(/^(lock( (my )?diary)?|log ?out|sign ?out|switch account)$/.test(c)){lock();return}
+ if(/^(show|hide) (help|commands|suggestions|panel)$/.test(c)){document.body.classList.toggle('side',c.startsWith('show'));return}
+ const to=pageCommand(c);if(to){goPage(to);return}
+ const parts=t.split(/(?:\b(?:go to |move to )?(?:the )?(?:next|new) line(?: with| and)?(?: the| a)? )?\b(?:next|new) point\b[,.:]?/i);
+ if(parts.length>1&&!/^type /.test(c)){parts.forEach((x,i)=>{if(i)point();x=x.trim().replace(/^[,.:]+\s*/,'');if(x)type(punct(x))});timer=setTimeout(()=>polish(),3500);return}
+ if(is(/^(end|stop|close) (the )?(points?|list|numbering)$/)){focusEd();if(document.queryCommandState('insertOrderedList')){exec('insertParagraph');if(document.queryCommandState('insertOrderedList'))exec('insertOrderedList')}return}
+ if(is(/^(insert|add|write)( the)? (date and )?time$/)){type(clock(Date.now()));return}
+ if(is(/^download (the )?diary$/)){save();give('diary.txt',diary());return}
+ if(is(/^type (.+)/))type(t.slice(5));
+ else if(is(/^(start )?command mode( on)?$/))setMode(true);
+ else if(is(/^((start )?dictation mode|command mode off|stop command mode)$/))setMode(false);
+ else if(is(/^(remove|delete) (the )?(last )?(table|chart|diagram)$/)){const f=[...ed.querySelectorAll('figure[data-k="'+(m[4]==='diagram'?'flow':m[4])+'"]')].pop();if(f){f.remove();save()}}
+ else if(is(/^(cancel|never ?mind)$/)){pending=null;cap('Cancelled.')}
+ else if(is(/^(go to sleep|pause typing)$/)){asleep=true;cap('Asleep. Say “wake up”.')}
+ else if(is(/^stop listening$/))stop();
+ else if(is(/^((new|next) line|नई लाइन|નવી લીટી)$/)){exec('insertLineBreak');bell()}
+ else if(is(/^new paragraph$/))exec('insertParagraph');
+ else if(is(/^(undo|redo)( that)?$/))exec(m[1]);
+ else if(is(/^(delete|scratch) (that|selection)$/)){focusEd();getSelection().isCollapsed?exec('undo'):exec('delete')}
+ else if(is(/^delete (the )?last (word|sentence)$/))delLast(m[2]);
+ else if(is(/^(select|find|search for) (.+)/))find(m[2]);
+ else if(is(/^replace (.+?) with (.+)/)){const to=m[2];if(find(m[1]))exec('insertText',to)}
+ else if(is(/^(bold|italic|underline)( that)?$/))exec(m[1]);
+ else if(is(/^(heading|normal text)$/))exec('formatBlock',m[1]==='heading'?'h2':'div');
+ else if(is(/^(bullet|numbered) list$/))exec(m[1]==='bullet'?'insertUnorderedList':'insertOrderedList');
+ else if(is(/^go to (the )?(start|end|top|bottom)$/)){focusEd();const g=getSelection();g.selectAllChildren(ed);/start|top/.test(m[2])?g.collapseToStart():g.collapseToEnd();document.querySelector('section').scrollTop=/start|top/.test(m[2])?0:1e6}
+ else if(is(/^scroll (up|down)$/))document.querySelector('section').scrollBy(0,m[1]==='up'?-300:300);
+ else if(is(/^(show|open|go to) (the )?(document|data|diagram)$/))view({document:'doc',data:'data',diagram:'flow'}[m[3]]);
+ else if(is(/^(switch|change) (language )?to (.+)/)&&langs[m[3]])setLang(langs[m[3]]);
+ else if(is(/^accept(?: (one|1|two|2|to|too|three|3|four|4|for|five|5))?$/))accept({two:1,2:1,to:1,too:1,three:2,3:2,four:3,4:3,for:3,five:4,5:4}[m[1]]||0);
+ else if(is(/^reject( all| suggestions?)?$/))showSugs([]);
+ else if(is(/^(fix|check|correct|improve)( (this|the|my))?( (grammar|sentence|paragraph|writing))$|^suggest( (better )?words)?$/))polish(true);
+ else if(is(/^clear (everything|all|document)$/)){confirmClear=true;cap('Clear the whole document? Say “yes” or “no”.')}
+ else if(is(/^read (it |that )?back$/)){const u=new SpeechSynthesisUtterance(ed.innerText);u.lang=$('lang').value;const was=want;if(was)stop();u.onend=()=>was&&start();speechSynthesis.speak(u)}
+ else if(is(/^copy( all| document)?$/))navigator.clipboard.writeText(ed.innerText).then(()=>cap('Copied.'),()=>cap('Copy is blocked here. Say “download”.'));
+ else if(is(/^download diagram$/))exportFlow();
+ else if(is(/^download( document)?$/))give('document.txt',ed.innerText);
+ else if(pending)ai(pending+' | My answer: '+s);
+ else if(cmdMode||woke||isRequest(c,asked))ai(t||s);
+ else{type(punct(s.replace(/\b(um+|uh+|erm)\b[,.]?\s*/gi,'')));timer=setTimeout(()=>polish(),3500)}}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function start(){if(!SR)return cap('This browser has no speech recognition. Open this page in Chrome or Edge.');want=true;$('mic').textContent='Stop listening';listen()}
+function stop(){want=false;rec&&rec.abort();$('mic').textContent='Start listening';cap('Microphone off.')}
+function listen(){if(rec||!want)return;const r=new SR();r.continuous=r.interimResults=true;r.lang=$('lang').value;
+ if($('local').checked){if('processLocally'in r)r.processLocally=true;else{$('local').checked=false;stop();return cap('This browser can’t do on-device speech. Start again to use its speech service.')}}
+ r.onstart=()=>cap(asleep?'Asleep. Say “wake up”.':'Listening.');
+ r.onresult=e=>{let live='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal){cap(t);run(t)}else live+=t}if(live){clearTimeout(timer);cap(live)}};
+ r.onerror=e=>{const msg={'not-allowed':'Microphone or speech access is blocked here. Allow it, or open this page in Chrome or Edge.','audio-capture':'No microphone was found.','network':'The speech service can’t be reached. Check your connection.','language-not-supported':'That language isn’t available in this mode.'}[e.error];if(msg){stop();cap(msg)}};
+ r.onend=()=>{rec=null;setTimeout(listen,250)};rec=r;try{r.start()}catch(e){rec=null}}
+$('mic').onclick=()=>{audio();want?stop():start()};
+$('cmd').onkeydown=e=>{if(e.key==='Enter'){run(e.target.value);e.target.value=''}};
+async function derive(pass){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function login(create){const name=$('u').value.trim().toLowerCase(),pass=$('pw').value,err=t=>$('err').textContent=t,a=accounts()[name];
+ if(!name||!pass)return err('Enter a name and a password.');
+ if(create){if(Object.hasOwn(accounts(),name))return err('That name is already taken.');if(pass.length<8)return err('Use at least 8 characters.');salt=crypto.getRandomValues(new Uint8Array(16));cryptoKey=await derive(pass)}
+ else{try{salt=dec(a.salt);const k=await derive(pass),d=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:dec(a.iv)},k,dec(a.ct))));pages=d.pages;p=d.p;when=d.when;apiKey=d.apiKey||'';cryptoKey=k}catch(e){return err('Wrong name or password.')}}
+ user=name;$('pw').value='';err('');$('who').textContent=name;ed.innerHTML=pages[p];$('pg').textContent='\u2014 '+(p+1)+' \u2014';head();$('sug').textContent='Pause after speaking to get some.';setAi();$('login').hidden=true;
+ if(when[p]&&day(when[p])!==day(Date.now())&&ed.textContent.trim())goPage('today');else save();audio();start()}
+function lock(){stop();save();queue.then(()=>location.reload())}
+$('in').onclick=()=>login(false);$('mk').onclick=()=>login(true);$('pw').onkeydown=e=>{if(e.key==='Enter')login(false)};
+$('lock').onclick=lock;$('panel').onclick=()=>document.body.classList.toggle('side');
+let idle;const busyNow=()=>{clearTimeout(idle);idle=setTimeout(()=>cryptoKey&&lock(),600000)};for(const e of['keydown','pointerdown','input'])addEventListener(e,busyNow,true);busyNow();
+</script></body></html>
